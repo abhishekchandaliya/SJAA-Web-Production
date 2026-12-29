@@ -1,35 +1,45 @@
 import { findProject, Project } from '../data/projects';
 
-// Every page has two addresses that open the same thing:
-//   /project/<slug>     short link for sharing, the firm profile PDF and search engines
-//   /#/project/<slug>   what the address bar shows while browsing
-// The same goes for /hospitality, /careers and /contact.
+// Every page has its own clean address: /project/<slug>, /hospitality, /careers, /contact.
+// Old addresses with a # (/#/project/<slug>) still work: they are turned into the clean one.
 
 export type Page = 'home' | 'project' | 'hospitality';
 export interface Route { page: Page; project: Project | null; contact: 'project' | 'careers' | null }
 
-const PAGES = /^\/(?:#|%23)?\/?(project\/[^/]+|hospitality|careers|contact)\/?$/i;
+const SITE = 'https://www.shreejinendra.com';
+const OLD = /^#?\/?(?:#|%23)?\/?(project\/[^/]+|hospitality|careers|contact)\/?$/i;
 
-/** Turn a short link into the address the site works with. Call once, before the first render. */
-export function acceptShortLink() {
-  const m = PAGES.exec(window.location.pathname);
-  if (m) window.history.replaceState(null, '', `/${window.location.search}#/${m[1]}`);
+/** Turn an old # address into the clean one. Call before reading the address. */
+export function acceptOldLink() {
+  const { hash, pathname } = window.location;
+  const m = OLD.exec(hash) || (/^\/(?:#|%23)/.test(pathname) ? OLD.exec(pathname) : null);
+  if (m) window.history.replaceState(null, '', `/${m[1]}`);
 }
 
-export const shortLink = (path: string) => `${window.location.origin}/${path}`;
+/** Set only while the build writes the ready-made pages, where there is no browser. */
+let builtPath = '/';
+export const setBuiltPath = (p: string) => { builtPath = p; };
+
+export const shortLink = (path: string) => `${typeof window === 'undefined' ? SITE : window.location.origin}/${path}`;
 
 export function readRoute(): Route {
-  const hash = window.location.hash;
-  if (hash.startsWith('#/project/')) {
-    let slug = hash.slice('#/project/'.length).replace(/\/$/, '');
+  const path = (typeof window === 'undefined' ? builtPath : window.location.pathname).replace(/\/+$/, '').toLowerCase();
+  if (path.startsWith('/project/')) {
+    let slug = path.slice('/project/'.length);
     try { slug = decodeURIComponent(slug); } catch { /* keep as typed */ }
-    const project = findProject(slug.toLowerCase()) || null;
+    const project = findProject(slug) || null;
     return { page: project ? 'project' : 'home', project, contact: null };
   }
-  if (hash.startsWith('#/hospitality')) return { page: 'hospitality', project: null, contact: null };
-  const c = /^#\/(careers|contact)/.exec(hash);
-  return { page: 'home', project: null, contact: c ? (c[1] === 'careers' ? 'careers' : 'project') : null };
+  if (path === '/hospitality') return { page: 'hospitality', project: null, contact: null };
+  return { page: 'home', project: null, contact: path === '/careers' ? 'careers' : path === '/contact' ? 'project' : null };
 }
+
+/** For real links: a plain click stays inside the site; Ctrl-click, middle click and search engines use the address. */
+export const plainClick = (go: () => void) => (e: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; button: number; preventDefault: () => void }) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  go();
+};
 
 // ---- Coming back to a page returns the reader to the exact spot they left ----
 

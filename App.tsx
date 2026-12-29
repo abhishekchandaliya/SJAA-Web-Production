@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Project, findProject } from './data/projects';
-import { readRoute, enter, entry, rememberScroll, land } from './components/route';
+import { acceptOldLink, readRoute, enter, entry, rememberScroll, land } from './components/route';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import FirmSection from './components/FirmSection';
@@ -88,30 +88,37 @@ const App: React.FC = () => {
   useEffect(() => {
     const forget = rememberScroll();
     applyRoute();
-    const onHash = () => applyRoute();
+    const onHash = () => { acceptOldLink(); applyRoute(); };
+    const onPop = () => {
+      const s = window.history.state;
+      if (s?.overlay || (s?.entry && s.entry === entry()?.entry)) return; // only a menu or picture was opened or closed
+      applyRoute();
+    };
     window.addEventListener('hashchange', onHash);
-    return () => { forget(); window.removeEventListener('hashchange', onHash); };
+    window.addEventListener('popstate', onPop);
+    return () => { forget(); window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onPop); };
   }, []);
 
   useEffect(() => palmCursor(), []);
 
-  const goHome = (target: string) => {
-    window.history.pushState(null, '', window.location.pathname + window.location.search);
+  const visit = (path: string, target?: string) => {
+    window.history.pushState(null, '', path);
     applyRoute(target);
   };
+  const goHome = (target: string) => visit('/', target);
 
   const openHospitality = () => {
     if (displayContent === 'hospitality') window.scrollTo({ top: 0, behavior: 'smooth' });
-    else window.location.hash = '/hospitality';
+    else visit('/hospitality');
   };
 
   const openContact = (tab: ContactTab) => {
     if (displayContent !== 'home') {
-      window.location.hash = tab === 'careers' ? '/careers' : '/contact';
+      visit(tab === 'careers' ? '/careers' : '/contact');
       return;
     }
     setContactTab(tab);
-    window.history.replaceState(window.history.state, '', tab === 'careers' ? '#/careers' : window.location.pathname + window.location.search);
+    window.history.replaceState(window.history.state, '', tab === 'careers' ? '/careers' : '/');
     scrollToId('contact');
   };
 
@@ -133,7 +140,7 @@ const App: React.FC = () => {
   };
 
   const handleOpenProject = (project: Project) => {
-    window.location.hash = `/project/${project.slug}`;
+    visit(`/project/${project.slug}`);
   };
 
   // Back to the list the reader came from, at the same spot

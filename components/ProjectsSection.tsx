@@ -7,6 +7,7 @@ interface SectionProps {
 
 import { Pic, Rise, Uncover } from './motion';
 import { fetchEarly, MAIN_SIZES } from './picture';
+import { plainClick } from './route';
 import { projects as projectData, Project } from '../data/projects';
 
 type FilterCategory = 
@@ -20,7 +21,7 @@ type FilterCategory =
 
 const useScrollReveal = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const domRef = useRef<HTMLDivElement>(null);
+  const domRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -51,16 +52,14 @@ const ProjectCard = ({ project, onClick, index, isHovered, isDesktop, onMouseEnt
   const delay = (index % 4) * 60;
 
   return (
-    <div 
+    <a
       ref={domRef}
+      href={`/project/${project.slug}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onPointerEnter={() => fetchEarly(project.image, MAIN_SIZES)}
-      role="button"
-      tabIndex={0}
       aria-label={`${project.title}, ${project.location}`}
-      onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && onClick()}
-      onClick={onClick}
+      onClick={plainClick(onClick)}
       className={`min-w-0 transition-all duration-500 ease-out shrink-0 group cursor-pointer flex flex-col
         ${isHovered && isDesktop ? 'flex-[2]' : 'flex-1'}
         ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
@@ -91,7 +90,7 @@ const ProjectCard = ({ project, onClick, index, isHovered, isDesktop, onMouseEnt
           {project.location}
         </p>
       </div>
-    </div>
+    </a>
   );
 };
 

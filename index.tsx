@@ -1,11 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { acceptShortLink } from './components/route';
+import { acceptOldLink } from './components/route';
 import './styles.css';
 import './motion.css';
 
-acceptShortLink();
+acceptOldLink();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

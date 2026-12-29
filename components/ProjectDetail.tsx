@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Link2, Check } from 'lucide-react';
 import Lightbox from './Lightbox';
 import { Pic, Rise } from './motion';
 import { projects, Project } from '../data/projects';
-import { shortLink } from './route';
+import { plainClick, shortLink } from './route';
 import { captionOf, fetchEarly, tinyOf, GALLERY_SIZES, MAIN_SIZES } from './picture';
 
 interface ProjectDetailProps {
@@ -137,13 +137,13 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project, onBack, onOpenPr
             </a>
           </div>
         </div>
-        <button onPointerEnter={() => fetchEarly(next.image, MAIN_SIZES)} onClick={() => onOpenProject(next)} className="group mt-10 border-t border-brand-grey/10 pt-6 w-full flex items-center justify-between gap-6 text-left">
+        <a href={`/project/${next.slug}`} onPointerEnter={() => fetchEarly(next.image, MAIN_SIZES)} onClick={plainClick(() => onOpenProject(next))} className="group mt-10 border-t border-brand-grey/10 pt-6 w-full flex items-center justify-between gap-6 text-left">
           <span>
             <span className="block font-sans text-xs text-brand-grey/60 mb-1">Next project</span>
             <span className="block font-serif text-2xl text-[#1A1A1A] group-hover:text-brand-red transition-colors">{next.title}</span>
           </span>
           <ArrowRight size={22} strokeWidth={1.5} className="shrink-0 text-brand-grey group-hover:text-brand-red group-hover:translate-x-1 transition-all" />
-        </button>
+        </a>
       </div>
 
       {active !== null && <Lightbox images={images} title={project.title} index={active} onIndex={setActive} onClose={() => setActive(null)} />}
