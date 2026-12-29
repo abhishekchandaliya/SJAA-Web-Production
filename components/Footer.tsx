@@ -1,5 +1,5 @@
 import React from 'react';
-import { Instagram, Linkedin, Youtube } from 'lucide-react';
+import { Instagram, Linkedin } from 'lucide-react';
 
 const WhatsAppIcon = ({ size = 20, className = "" }) => (
   <svg
@@ -19,10 +19,11 @@ const WhatsAppIcon = ({ size = 20, className = "" }) => (
   </svg>
 );
 
-const Footer: React.FC = () => {
+// roomForBar: keeps the last line clear of the phone's bottom bar
+const Footer: React.FC<{ roomForBar?: boolean }> = ({ roomForBar }) => {
   return (
     // Drastically reduced vertical padding to make it a tight, neat band at the bottom
-    <footer className="bg-[#111111] text-white py-6 md:py-8 px-6 border-t border-white/5">
+    <footer className={`bg-[#111111] text-white pt-6 md:py-8 px-6 border-t border-white/5 ${roomForBar ? 'pb-20' : 'pb-6'}`}>
       <div className="max-w-7xl mx-auto flex flex-col justify-center items-center gap-4 text-center">
         
         {/* Social Icons Repeated for Easy Access */}
@@ -32,9 +33,6 @@ const Footer: React.FC = () => {
             </a>
             <a href="https://www.linkedin.com/company/shreejinendra" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white hover:scale-110 transition-all duration-300" aria-label="LinkedIn">
                 <Linkedin size={20} strokeWidth={1.5} />
-            </a>
-            <a href="#" className="text-white/50 hover:text-white hover:scale-110 transition-all duration-300" aria-label="YouTube">
-                <Youtube size={20} strokeWidth={1.5} />
             </a>
             <a href="https://wa.me/919314622669" target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-white hover:scale-110 transition-all duration-300" aria-label="WhatsApp">
                 <WhatsAppIcon size={20} />

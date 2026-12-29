@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, Search, ChevronUp, ChevronDown, Instagram, Linkedin, Youtube } from 'lucide-react';
+import { Menu, X, Search, ChevronUp, ChevronDown, Instagram, Linkedin } from 'lucide-react';
 
 const WhatsAppIcon = ({ size = 20, className = "" }) => (
   <svg
@@ -19,6 +19,9 @@ const WhatsAppIcon = ({ size = 20, className = "" }) => (
   </svg>
 );
 
+import { projects, Project } from '../data/projects';
+import { useBackToClose } from './Lightbox';
+
 interface HeaderProps {
   onNavigate: (id: string) => void;
   onSearch: (query: string) => void;
@@ -27,6 +30,8 @@ interface HeaderProps {
   onClear: () => void;
   currentMatch: number;
   totalMatches: number;
+  onOpenProject: (p: Project) => void;
+  solid?: boolean; // true on pages without a full-screen picture at the top
 }
 
 const Header: React.FC<HeaderProps> = ({ 
@@ -36,7 +41,9 @@ const Header: React.FC<HeaderProps> = ({
   onPrev, 
   onClear,
   currentMatch, 
-  totalMatches 
+  totalMatches,
+  onOpenProject,
+  solid = false
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -45,12 +52,13 @@ const Header: React.FC<HeaderProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastScrollY = useRef(0);
+  const searched = useRef('');
 
-  const isTop = !isScrolled && !isSearchOpen && !isMobileMenuOpen;
+  const isTop = !solid && !isScrolled && !isSearchOpen && !isMobileMenuOpen;
 
   // FIX 1: Lock body scroll when mobile menu or search is open
   useEffect(() => {
-    if (isMobileMenuOpen || isSearchOpen) {
+    if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -58,26 +66,8 @@ const Header: React.FC<HeaderProps> = ({
     return () => { document.body.style.overflow = 'unset'; };
   }, [isMobileMenuOpen, isSearchOpen]);
 
-  // FIX 2: Handle Android Hardware Back Button
-  useEffect(() => {
-    const handlePopState = () => {
-      if (isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      } else if (isSearchOpen) {
-        setIsSearchOpen(false);
-      }
-    };
-    
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [isMobileMenuOpen, isSearchOpen]);
-
-  // Push a state history when menu opens so the back button knows to catch it
-  useEffect(() => {
-    if (isMobileMenuOpen || isSearchOpen) {
-      window.history.pushState({ menuOpen: true }, '');
-    }
-  }, [isMobileMenuOpen, isSearchOpen]);
+  // The phone's Back button closes the menu instead of leaving the page
+  useBackToClose(isMobileMenuOpen, () => setIsMobileMenuOpen(false));
 
   useEffect(() => {
     if (isSearchOpen && searchInputRef.current) {
@@ -107,55 +97,75 @@ const Header: React.FC<HeaderProps> = ({
   const navLinks = [
     { name: 'Home', id: 'home' },
     { name: 'Firm', id: 'firm' },
+    { name: 'Hospitality', id: 'hospitality' },
     { name: 'Selected Works', id: 'projects' },
+    { name: 'Careers', id: 'careers' },
     { name: 'Contact', id: 'contact' },
   ];
 
   const handleNavClick = (id: string) => {
-    onNavigate(id);
+    if (!isMobileMenuOpen) { onNavigate(id); return; }
+    // Let the menu take its own history step away first, then go
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; window.removeEventListener('popstate', go); setTimeout(() => onNavigate(id), 0); };
+    window.addEventListener('popstate', go);
+    setTimeout(go, 250);
     setIsMobileMenuOpen(false);
   };
+
+  const q = inputValue.trim().toLowerCase();
+  const projectHits = q.length < 2 ? [] : projects
+    .filter(p => `${p.title} ${p.location} ${p.category}`.toLowerCase().includes(q))
+    .slice(0, 6);
 
   const handleSearchInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { closeSearch(); return; }
     if (e.key === 'Enter') {
-      onSearch(inputValue);
+      // Enter searches; Enter again goes to the next match
+      if (searched.current === inputValue && totalMatches > 0) onNext();
+      else { searched.current = inputValue; onSearch(inputValue); }
     }
   };
 
   const closeSearch = () => {
     setInputValue('');
+    searched.current = '';
     onClear();
     setIsSearchOpen(false);
   };
 
   return (
-    <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${isTop ? 'bg-transparent' : 'bg-white/95 backdrop-blur-md shadow-sm'} ${(isHidden && !isMobileMenuOpen) ? '-translate-y-full' : 'translate-y-0'}`}>
-      <div className="w-full px-6 md:px-12 h-24 flex items-center justify-between max-w-7xl mx-auto relative">
+    <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${isTop ? 'bg-transparent' : 'bg-white/95 backdrop-blur-md shadow-sm'} ${(isHidden && !isMobileMenuOpen && !isSearchOpen) ? '-translate-y-full' : 'translate-y-0'}`}>
+      <div className="w-full px-6 md:px-12 h-24 flex items-center justify-between max-w-[86rem] mx-auto relative">
         
         {/* Logo Section */}
         <div 
+          role="button"
+          tabIndex={0}
+          aria-label="SJAA, home"
+          onKeyDown={e => e.key === 'Enter' && handleNavClick('home')}
           className={`flex flex-col md:flex-row md:items-center gap-4 cursor-pointer z-50 group ${isSearchOpen ? 'hidden md:flex' : 'flex'}`} 
           onClick={() => handleNavClick('home')}
         >
           <img 
-            src="/images/logo/sjaa-logo.png" 
+            src="/images/logo/sjaa-logo.webp" 
             alt="SJAA Logo - Shree Jinendra Architect & Associates" 
-            className="h-12 md:h-16 w-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+            className={`h-12 md:h-16 w-auto object-contain transition-[transform,filter] duration-500 group-hover:scale-[1.02] ${isTop ? 'logo-on-picture' : ''}`}
           />
         </div>
 
         {/* Desktop Navigation */}
-        <div className={`hidden md:flex items-center gap-10 ${isSearchOpen ? 'opacity-0 pointer-events-none absolute' : 'opacity-100 relative'} transition-opacity duration-300`}>
-          <nav className="flex items-center gap-8">
+        <div className={`hidden lg:flex items-center gap-6 xl:gap-10 ${isSearchOpen ? 'opacity-0 pointer-events-none absolute' : 'opacity-100 relative'} transition-opacity duration-300`}>
+          <nav className="flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <button
                 key={link.name}
                 onClick={() => handleNavClick(link.id)}
-                className={`font-sans text-xs font-medium uppercase tracking-widest transition-colors py-2 relative group ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`}
+                className={`font-sans text-xs font-medium uppercase tracking-widest whitespace-nowrap transition-colors py-2 relative group ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`}
               >
                 {link.name}
                 <span className={`absolute bottom-0 left-0 w-0 h-[1px] transition-all duration-300 group-hover:w-full ${isTop ? 'bg-white' : 'bg-brand-red'}`}></span>
@@ -164,15 +174,12 @@ const Header: React.FC<HeaderProps> = ({
           </nav>
           
           {/* Social Icons */}
-          <div className={`flex items-center gap-4 border-l pl-6 transition-colors duration-500 ${isTop ? 'border-white/30' : 'border-brand-grey/20'}`}>
+          <div className={`flex items-center gap-4 border-l pl-4 xl:pl-6 transition-colors duration-500 ${isTop ? 'border-white/30' : 'border-brand-grey/20'}`}>
             <a href="https://www.instagram.com/shreejinendra/?hl=en" target="_blank" rel="noopener noreferrer" className={`transition-colors ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`} aria-label="Instagram">
               <Instagram size={20} strokeWidth={1.5} />
             </a>
             <a href="https://www.linkedin.com/company/shreejinendra" target="_blank" rel="noopener noreferrer" className={`transition-colors ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`} aria-label="LinkedIn">
               <Linkedin size={20} strokeWidth={1.5} />
-            </a>
-            <a href="#" className={`transition-colors ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`} aria-label="YouTube">
-              <Youtube size={20} strokeWidth={1.5} />
             </a>
             <a href="https://wa.me/919314622669" target="_blank" rel="noopener noreferrer" className={`transition-colors ${isTop ? 'text-white/90 hover:text-white' : 'text-brand-grey hover:text-brand-red'}`} aria-label="WhatsApp">
               <WhatsAppIcon size={20} />
@@ -185,14 +192,29 @@ const Header: React.FC<HeaderProps> = ({
             
             {/* Expanded Search Controls */}
             {isSearchOpen ? (
-              <div className="flex items-center gap-2 w-full md:w-auto bg-white md:bg-transparent h-24 md:h-auto z-50">
+              <div className="relative flex items-center gap-2 w-full md:w-auto bg-white md:bg-transparent h-24 md:h-auto z-50">
+                 {projectHits.length > 0 && !(searched.current === inputValue && totalMatches > 0) && (
+                   <div className="absolute top-full left-0 w-full bg-white border border-brand-grey/10 shadow-sm rounded-sm overflow-hidden">
+                     {projectHits.map(p => (
+                       <button
+                         key={p.slug}
+                         onClick={() => { closeSearch(); onOpenProject(p); }}
+                         className="block w-full text-left px-4 py-3 border-b border-brand-grey/10 last:border-b-0 hover:bg-brand-grey/5 transition-colors"
+                       >
+                         <span className="block font-serif text-base text-[#1A1A1A]">{p.title}</span>
+                         <span className="block font-sans text-xs font-light text-brand-grey/70 mt-0.5">{p.location}</span>
+                       </button>
+                     ))}
+                   </div>
+                 )}
                  <div className="flex items-center border-b border-brand-red/50 pb-1 mr-4 flex-grow md:w-64 lg:w-80 transition-all">
                     <Search size={18} className="text-brand-red mr-2 flex-shrink-0" />
                     <input 
                       ref={searchInputRef}
                       type="text" 
                       placeholder="Find..." 
-                      className="bg-transparent text-brand-grey text-sm focus:outline-none font-sans font-light placeholder-brand-grey/50 w-full"
+                      aria-label="Search the website"
+                      className="bg-transparent text-brand-grey text-base md:text-sm focus:outline-none font-sans font-light placeholder-brand-grey/50 w-full"
                       value={inputValue}
                       onChange={handleSearchInput}
                       onKeyDown={handleKeyDown}
@@ -207,6 +229,7 @@ const Header: React.FC<HeaderProps> = ({
                  {/* Navigation Controls */}
                  <div className="flex items-center gap-1">
                     <button 
+                      aria-label="Previous match"
                       onClick={onPrev}
                       disabled={totalMatches === 0}
                       className="p-2 hover:bg-brand-grey/5 rounded-full text-brand-grey disabled:opacity-30 transition-colors"
@@ -214,6 +237,7 @@ const Header: React.FC<HeaderProps> = ({
                       <ChevronUp size={20} strokeWidth={1.5} />
                     </button>
                     <button 
+                      aria-label="Next match"
                       onClick={onNext}
                       disabled={totalMatches === 0}
                       className="p-2 hover:bg-brand-grey/5 rounded-full text-brand-grey disabled:opacity-30 transition-colors"
@@ -222,6 +246,7 @@ const Header: React.FC<HeaderProps> = ({
                     </button>
                     <div className="w-[1px] h-6 bg-brand-grey/20 mx-1"></div>
                     <button 
+                      aria-label="Close search"
                       onClick={closeSearch}
                       className="p-2 hover:text-brand-red text-brand-grey transition-colors"
                     >
@@ -240,9 +265,11 @@ const Header: React.FC<HeaderProps> = ({
                  </button>
                  
                  {/* Mobile Menu Toggle */}
-                 <div className="md:hidden z-50">
+                 <div className="lg:hidden z-50">
                     <button 
                       className={`p-2 transition-colors duration-300 ${isTop ? 'text-white' : 'text-brand-grey'}`}
+                      aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                      aria-expanded={isMobileMenuOpen}
                       onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     >
                       {isMobileMenuOpen ? <X size={26} strokeWidth={1.5} /> : <Menu size={26} strokeWidth={1.5} />}
@@ -256,7 +283,7 @@ const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && !isSearchOpen && (
-        <div className="fixed inset-0 top-0 left-0 w-full h-[100dvh] bg-white z-40 flex flex-col animate-fade-in md:hidden pt-24 pb-8 overflow-y-auto">
+        <div className="fixed inset-0 top-0 left-0 w-full h-[100dvh] bg-white z-40 flex flex-col animate-fade-in lg:hidden pt-24 pb-8 overflow-y-auto">
           <div className="flex flex-col items-center justify-center gap-8 flex-grow my-auto">
             {navLinks.map((link) => (
               <button
@@ -271,21 +298,19 @@ const Header: React.FC<HeaderProps> = ({
           
           {/* Mobile Social Icons */}
           <div className="w-full flex justify-center gap-6 mt-auto">
-            <a href="https://www.instagram.com/shreejinendra/?hl=en" target="_blank" rel="noopener noreferrer" className="text-brand-grey hover:text-brand-red transition-colors p-3">
+            <a href="https://www.instagram.com/shreejinendra/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-brand-grey hover:text-brand-red transition-colors p-3">
               <Instagram size={24} strokeWidth={1.5} />
             </a>
-            <a href="https://www.linkedin.com/company/shreejinendra" target="_blank" rel="noopener noreferrer" className="text-brand-grey hover:text-brand-red transition-colors p-3">
+            <a href="https://www.linkedin.com/company/shreejinendra" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-brand-grey hover:text-brand-red transition-colors p-3">
               <Linkedin size={24} strokeWidth={1.5} />
             </a>
-            <a href="#" className="text-brand-grey hover:text-brand-red transition-colors p-3">
-              <Youtube size={24} strokeWidth={1.5} />
-            </a>
-            <a href="https://wa.me/919314622669" target="_blank" rel="noopener noreferrer" className="text-brand-grey hover:text-brand-red transition-colors p-3">
+            <a href="https://wa.me/919314622669" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="text-brand-grey hover:text-brand-red transition-colors p-3">
               <WhatsAppIcon size={24} />
             </a>
           </div>
         </div>
       )}
+      {!isTop && <span className="scale-bar" aria-hidden="true" />}
     </header>
   );
 };

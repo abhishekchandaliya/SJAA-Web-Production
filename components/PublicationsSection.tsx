@@ -121,7 +121,7 @@ const PublicationsSection: React.FC<PublicationsSectionProps> = ({ id, onPublica
 
   return (
     <section id={id} className="py-16 md:py-32 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <div className="max-w-[86rem] mx-auto px-6 md:px-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16 items-end">
           <div className="md:col-span-4">
             <h2 className="text-3xl md:text-5xl font-serif text-[#1A1A1A] mb-4">Publications</h2>

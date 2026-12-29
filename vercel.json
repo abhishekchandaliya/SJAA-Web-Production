@@ -1,0 +1,35 @@
+{
+  "rewrites": [
+    {
+      "source": "/project/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/%23/project/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/hospitality",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/careers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    }
+  ]
+}

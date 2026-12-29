@@ -1,3 +1,4 @@
+import { Rise } from './motion';
 import React, { useState, useEffect, useRef } from 'react';
 import { Shield, Settings, Infinity } from 'lucide-react';
 
@@ -45,12 +46,10 @@ const FirmSection: React.FC<SectionProps> = ({ id }) => {
           }`}
         >
             <div className="flex items-center gap-3">
-                <span className="h-[1px] w-8 bg-brand-red"></span>
+                <span className="kicker-line h-[1px] w-8 bg-brand-red"></span>
                 <span className="text-brand-red font-sans text-xs tracking-wide uppercase font-medium">Firm Profile</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">
-                Vision & Leadership
-            </h2>
+            <Rise as="h2" className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">Vision & Leadership</Rise>
         </div>
 
         {/* Part 1: The Master Architect Layout */}
@@ -63,7 +62,7 @@ const FirmSection: React.FC<SectionProps> = ({ id }) => {
             {/* Left Column: Visual (Made narrower to give text more horizontal room) */}
             <div className="md:col-span-4 lg:col-span-3 relative aspect-[4/5] bg-brand-grey/5 overflow-hidden rounded-sm group">
                  <img 
-                    src="/images/firm/abhishek-profile.jpeg" 
+                    src="/images/firm/abhishek-profile.webp" loading="lazy" decoding="async"
                     alt="Ar. Abhishek Chandaliya" 
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 ease-out" 
                  />
@@ -82,7 +81,7 @@ const FirmSection: React.FC<SectionProps> = ({ id }) => {
 
                 <div className="space-y-4">
                     {/* Rewritten Bio to include the grounded, problem-solving reality */}
-                    <p className="text-sm md:text-base font-sans font-light text-brand-grey leading-relaxed text-justify md:text-left">
+                    <p className="text-sm md:text-base font-sans font-light text-brand-grey leading-relaxed text-left">
                         Established in 2008, SJAA approaches every project with a simple conviction: landscape and architecture must flow together seamlessly. Under the leadership of Ar. Abhishek Chandaliya, the firm thrives on exploring the unexplored in design detailing. He naturally gravitates towards practical and site-specific challenges that others might avoid—solving them through hands-on experience, deep technical skill, and rigorous execution.
                     </p>
 
@@ -131,6 +130,24 @@ const FirmSection: React.FC<SectionProps> = ({ id }) => {
                     We deeply respect the local climate and surroundings. Our designs bring nature into the built environment, creating living spaces that breathe and grow over time.
                 </p>
             </div>
+        </div>
+
+        {/* Part 4: Working alongside architects (same card style as the philosophy pillars above) */}
+        <div className="flex flex-col gap-4 md:gap-6">
+            <div className="max-w-3xl">
+                <h3 className="text-2xl md:text-3xl font-serif text-[#1A1A1A] mb-2">Working Alongside Architects</h3>
+                <p className="text-sm md:text-base font-sans font-light text-brand-grey leading-relaxed">
+                    We work as an extension of the architect's team, one coordinated process from first concept to site handover, where the landscape completes the architecture rather than competing with it.
+                </p>
+            </div>
+            <ol className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
+                {['Concept Design', 'Schematic Design', 'Design Development', 'Construction Documentation', 'Site Supervision'].map((s, i) => (
+                  <li key={s} className="p-5 border border-brand-grey/10 rounded-sm bg-white hover:border-brand-red/30 hover:shadow-sm transition-all duration-500 flex flex-col">
+                    <span className="text-brand-red font-sans text-xs tracking-wide uppercase font-medium mb-2">Step {String(i + 1).padStart(2, '0')}</span>
+                    <h4 className="text-lg font-serif text-[#1A1A1A] leading-snug">{s}</h4>
+                  </li>
+                ))}
+            </ol>
         </div>
 
       </div>

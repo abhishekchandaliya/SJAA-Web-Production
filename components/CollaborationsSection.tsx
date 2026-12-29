@@ -1,3 +1,4 @@
+import { Rise } from './motion';
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -29,35 +30,35 @@ const useScrollReveal = () => {
 
 const partners = [
   {
-    logo: "/images/partners/rajkumar architects.png",
+    logo: "/images/partners/rajkumar architects.webp",
     quote: "Abhishek understands landscapes in a way very few do. His attention to detail and hands-on execution make him a perfect partner for our projects.",
     name: "Ar. Rajkumar Kumawat",
     role: "Principal Architect",
     firm: "Rajkumar Architects"
   },
   {
-    logo: "/images/partners/ruby amit.png",
+    logo: "/images/partners/ruby amit.webp",
     quote: "SJAA seamlessly connects architecture with nature. They are practically the most reliable and technically sound landscape team we work with.",
     name: "Ar. Amit Goswami",
     role: "Principal Architect",
     firm: "Ruby & Amit Architects"
   },
   {
-    logo: "/images/partners/sheetal.png",
+    logo: "/images/partners/sheetal.webp",
     quote: "Working with SJAA means getting a beautiful, modern landscape. Their teamwork and flawless execution make them our go-to practice.",
     name: "Ar. Sheetal Agarwal",
     role: "Principal Architect",
     firm: "Sheetal Agarwal & Associates"
   },
   {
-    logo: "/images/partners/genesis.png",
+    logo: "/images/partners/genesis.webp",
     quote: "SJAA's practical approach to landscape design always elevates our projects. They stay committed from the first sketch to the final planting.",
     name: "Ar. Raghuveer Singh",
     role: "Principal Architect",
     firm: "Genesis Design Studio"
   },
   {
-    logo: "/images/partners/agarchitects.png",
+    logo: "/images/partners/agarchitects.webp",
     quote: "Abhishek's deep focus on detailing gives our architectural projects a living, breathing quality that our clients absolutely love.",
     name: "Ar. Anish Garg",
     role: "Principal Architect",
@@ -93,12 +94,10 @@ const CollaborationsSection: React.FC<SectionProps> = ({ id }) => {
         >
           <div>
             <div className="flex items-center gap-3 mb-2">
-               <span className="h-[1px] w-8 bg-brand-red"></span>
+               <span className="kicker-line h-[1px] w-8 bg-brand-red"></span>
                <span className="text-brand-red font-sans text-xs uppercase tracking-wide font-medium">Partnerships</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">
-              Integrated Design Alliances
-            </h2>
+            <Rise as="h2" className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">Integrated Design Alliances</Rise>
           </div>
           
           {/* Navigation Arrows */}
@@ -136,7 +135,7 @@ const CollaborationsSection: React.FC<SectionProps> = ({ id }) => {
                       
                       {/* Logo Area */}
                       <div className="h-8 mb-4 flex items-center justify-start">
-                          <img 
+                          <img loading="lazy" decoding="async"
                             src={partner.logo} 
                             alt={`${partner.firm} Logo`} 
                             className="max-h-[28px] object-contain grayscale opacity-60 transition-opacity duration-500 group-hover:opacity-100"

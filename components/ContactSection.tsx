@@ -1,11 +1,61 @@
-"use client";
-
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowRight, ChevronDown, CheckCircle2, AlertCircle } from 'lucide-react';
+import { roles, experienceOptions } from '../data/careers';
+import { Rise } from './motion';
+
+export type ContactTab = 'project' | 'careers';
 
 interface SectionProps {
   id: string;
+  tab: ContactTab;
+  onTab: (t: ContactTab) => void;
 }
+
+// The site's own dropdown, used for every choice in the forms. Works with mouse, touch and keyboard.
+const Dropdown: React.FC<{ id: string; label: string; name: string; value: string; placeholder: string; options: string[]; onChange: (v: string) => void }> = ({ id, label, name, value, placeholder, options, onChange }) => {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const outside = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', outside);
+    return () => document.removeEventListener('mousedown', outside);
+  }, []);
+  return (
+    <div className="space-y-1">
+      <label id={`${id}-label`} className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">{label}</label>
+      <input type="hidden" name={name} value={value || 'Not specified'} />
+      <div className="relative" ref={box} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-labelledby={`${id}-label`}
+          className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light cursor-pointer flex justify-between items-center text-left transition-colors hover:border-white focus:border-white"
+          onClick={() => setOpen(o => !o)}
+        >
+          <span className={value ? 'text-white' : 'text-white/30'}>{value || placeholder}</span>
+          <ChevronDown size={18} className={`text-white/50 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {open && (
+          <div role="listbox" aria-labelledby={`${id}-label`} className="absolute top-full left-0 w-full mt-0 bg-[#1A1A1A] border border-white/10 shadow-2xl z-50">
+            {options.map(o => (
+              <button
+                type="button"
+                role="option"
+                aria-selected={o === value}
+                key={o}
+                className="block w-full text-left px-4 py-3 font-sans text-xs md:text-sm text-white/80 hover:text-white hover:bg-white/5 cursor-pointer transition-colors border-b border-white/5 last:border-b-0"
+                onClick={() => { onChange(o); setOpen(false); }}
+              >
+                {o}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const useScrollReveal = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -29,10 +79,14 @@ const useScrollReveal = () => {
   return { isVisible, domRef };
 };
 
-const ContactSection: React.FC<SectionProps> = ({ id }) => {
-  const [isTypologyOpen, setIsTypologyOpen] = useState(false);
+const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
   const [selectedTypology, setSelectedTypology] = useState("");
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [role, setRole] = useState('');
+  const [experience, setExperience] = useState('');
+  const careers = tab === 'careers';
+
+  // A message from one form should not stay on the other
+  useEffect(() => { setSubmitStatus('idle'); }, [tab]);
   
   // Form Submission States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,50 +103,33 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
     "Other"
   ];
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsTypologyOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  // Elite Form Submission Handler (NO-CORS Bypass)
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    
-    // Web3Forms Access Key
-    formData.append("access_key", "00360382-cf07-43c4-b885-0df2d927ab1e"); 
-    formData.append("subject", "New High-Value Inquiry from SJAA Website");
+    formData.append("access_key", "00360382-cf07-43c4-b885-0df2d927ab1e");
+    formData.append("subject", careers ? `Job application: ${role || 'Role not specified'}` : "New project enquiry from the SJAA website");
     formData.append("from_name", "SJAA Official Website");
 
     try {
-      // THE FIX: mode 'no-cors' forces the browser to send the data without blocking it,
-      // completely ignoring cross-origin security policies because we don't read the response.
-      await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        mode: "no-cors",
+        headers: { Accept: "application/json" },
         body: formData
       });
-
-      // Because we know the email successfully sends every time, 
-      // we immediately trigger the green success UI visually.
+      const result = await res.json().catch(() => ({ success: false }));
+      // "Sent" is shown only when the service confirms it
+      if (!res.ok || !result.success) throw new Error(result.message || `Status ${res.status}`);
       setSubmitStatus('success');
       form.reset();
       setSelectedTypology("");
-      
-      setTimeout(() => setSubmitStatus('idle'), 5000);
-
+      setRole('');
+      setExperience('');
     } catch (error) {
-      // This will now ONLY trigger if the user's internet is physically disconnected.
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -104,26 +141,38 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
       
       <div 
         ref={headerRef}
-        className={`max-w-7xl mx-auto px-6 md:px-12 mb-10 md:mb-14 transition-all duration-1000 ease-out ${
+        className={`max-w-[86rem] mx-auto px-6 md:px-12 mb-10 md:mb-14 transition-all duration-1000 ease-out ${
           isHeaderVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}
       >
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-white leading-tight">
-          Get in Touch
-        </h2>
+        <Rise as="h2" className="text-3xl md:text-4xl lg:text-5xl font-serif text-white leading-tight">Get in Touch</Rise>
         <p className="font-sans text-white/70 font-light max-w-md text-sm md:text-base leading-relaxed mt-2">
-          We would love to hear about your upcoming project.
+          {careers ? 'We are hiring in Jaipur. Tell us about yourself and share your portfolio.' : 'We would love to hear about your upcoming project.'}
         </p>
+        <div role="tablist" aria-label="Choose a form" className="flex flex-wrap gap-x-5 gap-y-2 mt-6 border-b border-white/10 pb-2">
+          {([['project', 'Start a project'], ['careers', 'Join the studio']] as [ContactTab, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => onTab(key)}
+              className={`relative text-xs md:text-sm font-sans py-3 md:py-1.5 px-1 transition-all duration-300 ${tab === key ? 'text-white font-medium' : 'text-white/60 hover:text-white font-light'}`}
+            >
+              {label}
+              <span className={`absolute bottom-[-9px] left-0 h-[2px] bg-brand-red transition-all duration-300 ${tab === key ? 'w-full' : 'w-0'}`}></span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div 
         ref={contentRef}
-        className={`max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 transition-all duration-1000 delay-200 ease-out ${
+        className={`max-w-[86rem] mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 transition-all duration-1000 delay-200 ease-out ${
           isContentVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
         }`}
       >
         
-        <div className="col-span-12 md:col-span-6">
+        <div className="min-w-0 md:col-span-6">
           <form onSubmit={handleSubmit} className="space-y-6 max-w-md">
             
             <div className="space-y-1">
@@ -132,8 +181,9 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
                 type="text" 
                 id="name"
                 name="name"
+                autoComplete="name"
                 required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-sm md:text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
+                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
                 placeholder="Your full name"
               />
             </div>
@@ -144,8 +194,9 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
                 type="email" 
                 id="email"
                 name="email"
+                autoComplete="email"
                 required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-sm md:text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
+                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
                 placeholder="yourname@example.com"
               />
             </div>
@@ -156,100 +207,93 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
                 type="tel" 
                 id="phone"
                 name="phone"
+                autoComplete="tel"
                 required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-sm md:text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
+                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
                 placeholder="+91 00000 00000"
               />
             </div>
 
-            <div className="space-y-1">
-               <label className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Project Typology</label>
-               <input type="hidden" name="project_typology" value={selectedTypology || "Not Specified"} />
-               
-               <div className="relative" ref={dropdownRef}>
-                  <div 
-                    className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-sm md:text-base font-light cursor-pointer flex justify-between items-center transition-colors hover:border-white focus:border-white"
-                    onClick={() => setIsTypologyOpen(!isTypologyOpen)}
-                  >
-                    <span className={selectedTypology ? "text-white" : "text-white/30"}>
-                      {selectedTypology || "Select typology..."}
-                    </span>
-                    <ChevronDown size={18} className={`text-white/50 transition-transform duration-300 ${isTypologyOpen ? 'rotate-180' : ''}`} />
-                  </div>
-                  
-                  {isTypologyOpen && (
-                    <div className="absolute top-full left-0 w-full mt-0 bg-[#1A1A1A] border border-white/10 shadow-2xl z-50">
-                      {typologies.map((typology, index) => (
-                        <div 
-                          key={index}
-                          className="px-4 py-3 font-sans text-xs md:text-sm text-white/80 hover:text-white hover:bg-white/5 cursor-pointer transition-colors border-b border-white/5 last:border-b-0"
-                          onClick={() => {
-                            setSelectedTypology(typology);
-                            setIsTypologyOpen(false);
-                          }}
-                        >
-                          {typology}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-               </div>
-            </div>
+            {careers ? (
+              <>
+                <Dropdown id="role" label="Role" name="role" value={role} placeholder="Select role..." options={roles.map(r => r.title)} onChange={setRole} />
+                <Dropdown id="experience" label="Experience" name="experience" value={experience} placeholder="Select experience..." options={experienceOptions} onChange={setExperience} />
+                <div className="space-y-1">
+                  <label htmlFor="portfolio" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Portfolio or CV Link</label>
+                  <input
+                    type="url"
+                    id="portfolio"
+                    name="portfolio"
+                    className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
+                    placeholder="https:// (Google Drive, Behance, Issuu...)"
+                  />
+                </div>
+              </>
+            ) : (
+              <Dropdown id="typology" label="Project Typology" name="project_typology" value={selectedTypology} placeholder="Select typology..." options={typologies} onChange={setSelectedTypology} />
+            )}
 
             <div className="space-y-1">
-              <label htmlFor="details" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Project Details</label>
+              <label htmlFor="details" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">{careers ? 'About You' : 'Project Details'}</label>
               <textarea 
                 id="details"
                 name="message"
                 rows={2}
                 required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-sm md:text-base font-light focus:outline-none focus:border-white transition-colors resize-none placeholder-white/30 rounded-none"
-                placeholder="Briefly describe your site..."
+                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors resize-none placeholder-white/30 rounded-none"
+                placeholder={careers ? 'Education, software, when you can join...' : 'Briefly describe your site...'}
               ></textarea>
             </div>
+
+            {/* Hidden trap for spam robots */}
+            <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
 
             <div className="pt-2">
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="group flex items-center gap-3 text-white hover:text-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group flex items-center gap-3 py-3 -my-1 text-white hover:text-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="font-sans text-xs md:text-sm font-medium tracking-wide uppercase">
-                  {isSubmitting ? 'Sending...' : 'Submit Inquiry'}
+                  {isSubmitting ? 'Sending...' : careers ? 'Send Application' : 'Send Enquiry'}
                 </span>
                 {!isSubmitting && <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform"/>}
               </button>
 
               {submitStatus === 'success' && (
-                <div className="flex items-center gap-2 mt-4 text-green-400 font-sans text-sm">
+                <div role="status" className="flex items-center gap-2 mt-4 text-green-400 font-sans text-sm">
                   <CheckCircle2 size={16} />
-                  <span>Message sent successfully. We will be in touch shortly.</span>
+                  <span>{careers ? 'Application sent. We will contact you if there is a match.' : 'Message sent successfully. We will be in touch shortly.'}</span>
                 </div>
               )}
 
               {submitStatus === 'error' && (
-                <div className="flex items-center gap-2 mt-4 text-brand-red font-sans text-sm">
-                  <AlertCircle size={16} />
-                  <span>Something went wrong. Please check your internet connection.</span>
+                <div role="alert" className="flex items-start gap-2 mt-4 text-brand-red font-sans text-sm">
+                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                  <span>
+                    Your message was not sent. Please try again, or write to us on{' '}
+                    <a href="https://wa.me/919314622669" target="_blank" rel="noopener noreferrer" className="underline">WhatsApp</a> or{' '}
+                    <a href="mailto:info@shreejinendra.com" className="underline">info@shreejinendra.com</a>.
+                  </span>
                 </div>
               )}
             </div>
           </form>
         </div>
 
-        <div className="col-span-12 md:col-span-6 flex flex-col justify-between md:pl-12">
+        <div className="min-w-0 md:col-span-6 flex flex-col justify-between md:pl-12">
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 border-b border-white/10 pb-8 mb-6">
               <div>
                  <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Contact</h4>
-                 <div className="font-sans font-light text-sm md:text-base text-white flex flex-col gap-2">
-                   <a href="tel:+919314622669" className="flex items-center gap-2 hover:text-brand-red transition-colors w-fit">
+                 <div className="font-sans font-light text-sm md:text-base text-white flex flex-col gap-0 md:gap-2">
+                   <a href="tel:+919314622669" className="flex items-center gap-2 py-1.5 md:py-0 hover:text-brand-red transition-colors w-fit">
                      <span className="text-white/40 text-xs">M:</span> +91 93146 22669
                    </a>
-                   <a href="tel:+911413173720" className="flex items-center gap-2 hover:text-brand-red transition-colors w-fit">
+                   <a href="tel:+911413173720" className="flex items-center gap-2 py-1.5 md:py-0 hover:text-brand-red transition-colors w-fit">
                      <span className="text-white/40 text-xs">T:</span> +91 141 3173720
                    </a>
-                   <a href="mailto:info@shreejinendra.com" className="flex items-center gap-2 hover:text-brand-red transition-colors w-fit mt-1">
+                   <a href="mailto:info@shreejinendra.com" className="flex items-center gap-2 py-1.5 md:py-0 hover:text-brand-red transition-colors w-fit">
                      <span className="text-white/40 text-xs">E:</span> info@shreejinendra.com
                    </a>
                  </div>
@@ -258,12 +302,17 @@ const ContactSection: React.FC<SectionProps> = ({ id }) => {
               <div>
                  <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Careers</h4>
                  <div className="flex flex-col items-start gap-3">
-                    <a href="mailto:info@shreejinendra.com?subject=Job Application" className="font-sans text-white hover:text-brand-red transition-colors border-b border-white/20 hover:border-brand-red pb-0.5 text-sm md:text-base font-light w-fit">
-                        Apply for Job
-                    </a>
-                    <a href="mailto:info@shreejinendra.com?subject=Internship Application" className="font-sans text-white hover:text-brand-red transition-colors border-b border-white/20 hover:border-brand-red pb-0.5 text-sm md:text-base font-light w-fit mt-1">
-                        Apply for Internship
-                    </a>
+                    {roles.map(r => (
+                      <button
+                        key={r.title}
+                        type="button"
+                        onClick={() => { setRole(r.title); onTab('careers'); document.getElementById('name')?.focus(); }}
+                        className="group text-left font-sans text-sm md:text-base font-light text-white"
+                      >
+                        <span className="border-b border-white/20 group-hover:text-brand-red group-hover:border-brand-red pb-0.5 transition-colors">{r.title}</span>
+                        <span className="block text-white/40 text-xs mt-1">{r.experience}</span>
+                      </button>
+                    ))}
                  </div>
               </div>
           </div>

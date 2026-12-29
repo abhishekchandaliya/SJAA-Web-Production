@@ -1,5 +1,6 @@
+import { Rise } from './motion';
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 
 interface SectionProps {
   id: string;
@@ -29,9 +30,9 @@ const useScrollReveal = () => {
 
 const testimonials = [
   {
-    quote: "Working with Ar. Abhishek Ji and the SJAA team for Nowal Naturecare was a seamless and inspiring experience. Their ability to translate our vision into a thoughtfully designed, nature-aligned space truly elevated the essence of the project. Their design sensibility and understanding of nature-centric spaces perfectly aligned with our vision for Nowal Naturecare. A truly professional, dedicated and visionary team.",
+    quote: "Working with Ar. Abhishek Ji and the SJAA team for Nowal NatureCare was a seamless and inspiring experience. Their ability to translate our vision into a thoughtfully designed, nature-aligned space truly elevated the essence of the project. Their design sensibility and understanding of nature-centric spaces perfectly aligned with our vision for Nowal NatureCare. A truly professional, dedicated and visionary team.",
     author: "Owner",
-    project: "Nowal Naturecare Wellness Resort"
+    project: "Nowal NatureCare Resort"
   },
   {
     quote: "Abhishek actually solves problems on-site, saving us time and money. He is incredibly humble and treats our vision as his own.",
@@ -41,7 +42,7 @@ const testimonials = [
   {
     quote: "I've worked with Abhishek for over a decade. He treats every project like his own home. He works incredibly hard and is just a genuinely good person.",
     author: "Co-Founder",
-    project: "Fateh Buildtech Pvt. Ltd."
+    project: "Fateh Agro Builders Private Limited"
   },
   {
     quote: "Working with Abhishek was a joy. He doesn't just design beautiful spaces; he cares deeply about the project and handles complex challenges without any fuss.",
@@ -84,12 +85,10 @@ const TestimonialsSection: React.FC<SectionProps> = ({ id }) => {
         >
            <div>
              <div className="flex items-center gap-3 mb-2">
-               <span className="h-[1px] w-8 bg-brand-red"></span>
+               <span className="kicker-line h-[1px] w-8 bg-brand-red"></span>
                <span className="text-brand-red font-sans text-xs uppercase tracking-wide font-medium">Testimonials</span>
              </div>
-             <h2 className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">
-              Client Experiences
-             </h2>
+             <Rise as="h2" className="text-3xl md:text-4xl font-serif text-[#1A1A1A] leading-tight">Client Experiences</Rise>
            </div>
 
            {/* Navigation Arrows */}
@@ -128,7 +127,7 @@ const TestimonialsSection: React.FC<SectionProps> = ({ id }) => {
                 className="shrink-0 snap-center flex flex-col justify-between p-5 md:p-6 bg-white border border-brand-grey/10 rounded-sm w-[85vw] md:w-[320px] lg:w-[380px] group shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.1)] transition-all duration-300"
               >
                 <div className="mb-3 opacity-30 group-hover:opacity-60 transition-opacity duration-500">
-                  <i className="fa-solid fa-quote-left text-brand-red text-lg"></i>
+                  <Quote size={18} fill="currentColor" strokeWidth={0} className="text-brand-red rotate-180" />
                 </div>
                 
                 {/* Body Text */}
