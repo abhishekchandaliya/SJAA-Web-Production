@@ -158,8 +158,8 @@ export const projects: Project[] = [
       { label: 'SJAA role', value: 'Architect & landscape consultants' },
     ],
     note: 'Artist\'s impressions. Proposal stage, not yet built.',
-    image: s('fateh-grand', [11])[0],
-    gallery: s('fateh-grand', range(1, 24).filter(i => i !== 11)),
+    image: s('fateh-grand', [25])[0], // the aerial view comes first, to show the scale at once
+    gallery: s('fateh-grand', [1, 11, ...range(3, 10), ...range(12, 24), 2]),
   },
   {
     slug: 'elysian-heaven',
@@ -234,7 +234,7 @@ export const projects: Project[] = [
       { label: 'Architect', value: 'Design Square' },
     ],
     image: n('Classic Oasis', [26])[0],
-    gallery: n('Classic Oasis', [1, 7, ...range(2, 29).filter(i => i !== 26 && i !== 7)]),
+    gallery: n('Classic Oasis', [1, 7, ...range(2, 29).filter(i => i !== 26 && i !== 7 && i !== 18)]),
   },
   {
     slug: 'opulent-nest',
@@ -336,17 +336,33 @@ export const projects: Project[] = [
   },
   {
     slug: 'verve-residence',
-    title: 'Verve Residence',
+    title: 'The Verve Residence',
     location: 'Jaipur, Rajasthan',
     category: 'Luxury Residences',
     status: 'Completed 2025',
-    description: 'A sculptural pool and a terrace garden with a gazebo retreat.',
+    description:
+      'An entrance that appears to float: lit stone slabs and steps hover above planted ground and lead to the door. Above, a terrace garden gathers around a fountain table, with a bronze figure, a bamboo edge and a hanging daybed, and changes character from day to night. Planted balconies carry the green up every level of the façade.',
     facts: [
       { label: 'Area', value: '3,599 sq ft' },
       { label: 'Architect', value: 'Rajkumar Architects' },
     ],
-    image: s('more-residences', [2])[0],
-    gallery: [],
+    image: s('verve-residence', [1])[0],
+    gallery: s('verve-residence', range(2, 12)),
+  },
+  {
+    slug: 'private-residence',
+    title: 'Private Residence',
+    location: 'Rajasthan',
+    category: 'Luxury Residences',
+    status: 'Completed 2021',
+    description:
+      'A home that meets its garden through water. A long channel runs below a textured wall to a shaded porch, where a pair of embracing figures stands among areca palms and planting pockets. On the upper levels, covered decks, stone planters and a roof garden with a tiled pavilion give the family an outdoor room at every height.',
+    facts: [
+      { label: 'Area', value: '3,254 sq ft' },
+      { label: 'Architect', value: 'Design Square' },
+    ],
+    image: s('private-residence', [1])[0],
+    gallery: s('private-residence', range(2, 14)),
   },
   {
     slug: 'bungalow-8',
@@ -361,17 +377,6 @@ export const projects: Project[] = [
     ],
     image: s('bungalow-8', [2])[0],
     gallery: s('bungalow-8', [1, 3, 5, 4, 7, 6, 8, 9]),
-  },
-  {
-    slug: 'the-floating-foyer',
-    title: 'The Floating Foyer',
-    location: 'Jaipur, Rajasthan',
-    category: 'Luxury Residences',
-    status: 'Completed',
-    description:
-      'An architectural illusion where the entrance pavilion appears to hover above reflective pools, with planted steps, a fountain court and terrace lounges that change character from day to night.',
-    image: n('The Floating Foyer', [4])[0],
-    gallery: n('The Floating Foyer', [5, 3, 7, 1, 2, 6, 8]),
   },
   {
     slug: 'samurai-valley',
@@ -412,7 +417,7 @@ export const projects: Project[] = [
     status: 'Ongoing',
     description: 'A residential enclave where every dwelling is connected to a central, thriving garden.',
     image: `${P}garden house.webp`,
-    gallery: n('garden house', [1]),
+    gallery: [],
   },
   {
     slug: 'palace-resort-proposal',
@@ -434,4 +439,6 @@ export const projects: Project[] = [
   },
 ];
 
-export const findProject = (slug: string) => projects.find(p => p.slug === slug);
+// Old addresses that must keep working
+const MOVED: Record<string, string> = { 'the-floating-foyer': 'verve-residence' };
+export const findProject = (slug: string) => projects.find(p => p.slug === (MOVED[slug] || slug));

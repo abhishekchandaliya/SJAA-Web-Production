@@ -77,11 +77,11 @@ const ReachSection: React.FC<{ id: string }> = ({ id }) => {
               {view === 'raj' && [100, 200, 300].map(km => (
                 <g key={km}>
                   <circle cx={H[0]} cy={H[1]} r={(km / 111.3) * 10 * map.k} className="reach-ring" strokeWidth={unit} strokeDasharray={`${3 * unit} ${4 * unit}`} />
-                  <text x={H[0]} y={H[1] + (km / 111.3) * 10 * map.k - 4 * unit} textAnchor="middle" fontSize={10 * unit} className="reach-km">{km} km</text>
+                  <text x={H[0] + (km / 111.3) * 10 * map.k * 0.707} y={H[1] + (km / 111.3) * 10 * map.k * 0.707 + 3 * unit} textAnchor="middle" fontSize={10 * unit} strokeWidth={4 * unit} className="reach-km">{km} km</text>
                 </g>
               ))}
               {shown.map((p, i) => {
-                const [x, y] = xy(p.lat, p.lon), hot = on === p.name, side = p.label || 'r', d = (side === 'l' ? -9 : side === 't' ? -6 : 9) * unit, up = side === 't' ? -26 * unit : 0;
+                const [x, y] = xy(p.lat, p.lon), hot = on === p.name, side = p.label || 'r', d = (side === 'l' ? -9 : side === 't' ? -6 : 9) * unit, up = side === 't' ? -13 * unit : 0;
                 return (
                   <g key={`${view}-${p.name}`} className="reach-place" style={{ '--d': `${(touched ? 500 : 300) + i * 130}ms` } as React.CSSProperties} onPointerEnter={() => setOn(p.name)} onPointerLeave={() => setOn(null)}>
                     <path d={arc(p)} pathLength={1} className={`reach-arc ${hot ? 'hot' : ''}`} strokeWidth={(hot ? 2 : 1.2) * unit} />
@@ -89,7 +89,6 @@ const ReachSection: React.FC<{ id: string }> = ({ id }) => {
                       <circle cx={x} cy={y} r={14 * unit} fill="transparent" />
                       <circle cx={x} cy={y} r={(hot ? 6 : 4.2) * unit} className="reach-dot" strokeWidth={1.6 * unit} />
                       <text x={x + d} y={y + 4 * unit + up} textAnchor={side === 'l' ? 'end' : 'start'} fontSize={12.5 * unit} strokeWidth={4 * unit} className="reach-name">{p.name}</text>
-                      {p.stage && <text x={x + d} y={y + 18 * unit + up} textAnchor={side === 'l' ? 'end' : 'start'} fontSize={10.5 * unit} strokeWidth={3.5 * unit} className="reach-stage">{p.stage}</text>}
                     </g>
                   </g>
                 );

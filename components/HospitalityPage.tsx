@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { projects, findProject, Project } from '../data/projects';
 import { CountUp, Pic, Rise, Uncover } from './motion';
+import { captionOf, fetchEarly, MAIN_SIZES } from './picture';
 import { DrawingToPlace } from './ScrollCompare';
 
 interface Props {
@@ -35,6 +36,8 @@ const process = [
   'Construction Drawings',
   'Site Supervision',
 ];
+
+const view = (n: number) => `/images/projects/resort-proposal-${String(n).padStart(2, '0')}.webp`;
 
 const HospitalityPage: React.FC<Props> = ({ onOpenProject, onBack }) => {
   const hotelProjects = projects.filter(p => p.hospitality);
@@ -99,6 +102,7 @@ const HospitalityPage: React.FC<Props> = ({ onOpenProject, onBack }) => {
             {hotelProjects.map((p, i) => (
               <article key={p.slug} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
                 <button
+                  onPointerEnter={() => fetchEarly(p.image, MAIN_SIZES)}
                   onClick={() => onOpenProject(p)}
                   className={`lg:col-span-7 relative overflow-hidden rounded-sm group aspect-[16/10] bg-brand-grey/5 ${i % 2 ? 'lg:order-2' : ''}`}
                   aria-label={`Open ${p.title}`}
@@ -143,10 +147,11 @@ const HospitalityPage: React.FC<Props> = ({ onOpenProject, onBack }) => {
       />
       <section className="pb-14 md:pb-20 px-6 md:px-12 bg-[#1A1A1A] text-white">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6 md:gap-6">
             {[2, 3, 8, 10, 12, 7].map((n, i) => (
-              <button key={n} onClick={() => onOpenProject(proposal)} className="group relative overflow-hidden rounded-sm aspect-[16/10] bg-white/5" aria-label="Open the proposal">
-                <Uncover delay={(i % 3) * 120}><Pic src={`/images/projects/resort-proposal-${String(n).padStart(2, '0')}.webp`} alt="Concept view, palace resort proposal" sizes="(min-width: 1024px) 33vw, 50vw" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] group-hover:scale-105" /></Uncover>
+              <button key={n} onClick={() => onOpenProject(proposal)} className="group text-left" aria-label={`Open the proposal: ${captionOf(view(n))}`}>
+                <span className="block relative overflow-hidden rounded-sm aspect-[16/10] bg-white/5"><Uncover delay={(i % 3) * 80}><Pic src={view(n)} alt={captionOf(view(n))} sizes="(min-width: 1024px) 33vw, 50vw" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] group-hover:scale-105" /></Uncover></span>
+                <span className="block mt-2 font-sans text-xs text-white/75">{captionOf(view(n))}</span>
               </button>
             ))}
           </div>

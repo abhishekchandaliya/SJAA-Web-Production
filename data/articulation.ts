@@ -6,6 +6,7 @@ export interface ArticulationElement {
   subtitle: string;
   desc: string;
   images: string[];
+  focus?: string; // which part of the first picture stays inside the circle (CSS object-position)
 }
 
 export const articulation: ArticulationElement[] = [
@@ -133,7 +134,7 @@ export const articulation: ArticulationElement[] = [
       "/images/projects/bungalow-8-01.webp",
       "/images/detailing/aquatic (5).webp",
       "/images/projects/nowal-new (14).webp",
-      "/images/projects/The Floating Foyer (4).webp",
+      "/images/projects/verve-residence-01.webp",
       "/images/detailing/aquatic (1).webp",
       "/images/detailing/aquatic (2).webp",
       "/images/detailing/aquatic (6).webp",
@@ -150,14 +151,14 @@ export const articulation: ArticulationElement[] = [
     subtitle: "The Tactility",
     desc: "We prioritize raw, tactile surfaces. We select materials that age gracefully, inviting you to touch and interact, ensuring a deeply grounded sensory experience.",
     images: [
+      "/images/projects/vinayakam-05.webp",
       "/images/detailing/textures (4).webp",
       "/images/projects/shree-ram-niwas-04.webp",
       "/images/projects/Grand Colonnade (18).webp",
-      "/images/projects/vinayakam-05.webp",
       "/images/detailing/textures (5).webp",
       "/images/detailing/textures (2).webp",
       "/images/detailing/textures (1).webp",
-      "/images/projects/The Floating Foyer (7).webp",
+      "/images/projects/verve-residence-04.webp",
       "/images/detailing/textures (3).webp",
       "/images/projects/glass-haven (17).webp",
       "/images/projects/glass-haven (19).webp",

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import widths from '../data/image-widths.json';
 import tones from '../data/image-tones.json';
 import dims from '../data/image-sizes.json';
+import { srcSetOf } from './picture';
+
+export { srcSetOf };
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,19 +74,27 @@ export const CountUp: React.FC<{ value: string; className?: string }> = ({ value
   );
 };
 
-/** The sizes a picture exists in, for the browser to choose from. */
-export const srcSetOf = (src: string) => {
-  const key = src.replace('/images/', '');
-  const w = (widths as Record<string, number>)[key];
-  // Commas and spaces have a meaning in srcset, so file names are encoded
-  const file = (d: string, s: number) => (w > s ? `${encodeURI(`/images/${d}/${key}`)} ${s}w, ` : '');
-  return w ? `${file('xs', 480)}${file('sm', 800)}${file('md', 1280)}${encodeURI(src)} ${w}w` : undefined;
+// Pictures start loading about three screens before they are reached, so they are ready when the reader gets there
+let watcher: IntersectionObserver | null = null;
+const watch = (el: HTMLImageElement) => {
+  if (!('IntersectionObserver' in window)) return () => {};
+  watcher ||= new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    (e.target as HTMLImageElement).loading = 'eager';
+    watcher!.unobserve(e.target);
+  }), { rootMargin: '2600px 1200px' });
+  watcher.observe(el);
+  return () => watcher?.unobserve(el);
 };
 
 /** Picture that sends every screen the lightest file that still looks sharp, and shows the picture's own colour while it loads. */
 export const Pic: React.FC<React.ImgHTMLAttributes<HTMLImageElement> & { src: string }> = ({ src, sizes = '100vw', loading = 'lazy', style, ...rest }) => {
+  const el = useRef<HTMLImageElement>(null);
   const srcSet = srcSetOf(src);
-  const tone = (tones as Record<string, string>)[src.replace('/images/', '')];
-  const [w, h] = (dims as unknown as Record<string, number[]>)[src.replace('/images/', '')] || []; // the browser keeps the right space free
-  return <img src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} width={w} height={h} loading={loading} decoding="async" style={{ backgroundColor: tone, ...style }} {...rest} />;
+  const key = src.replace('/images/', '');
+  const tone = (tones as Record<string, string>)[key];
+  const [w, h] = (dims as unknown as Record<string, number[]>)[key] || []; // the browser keeps the right space free
+  useEffect(() => (loading === 'lazy' && el.current ? watch(el.current) : undefined), [loading, src]);
+  // loading comes before src, otherwise some browsers fetch at once
+  return <img ref={el} loading={loading} decoding="async" sizes={srcSet ? sizes : undefined} srcSet={srcSet} src={src} width={w} height={h} style={{ backgroundColor: tone, ...style }} {...rest} />;
 };

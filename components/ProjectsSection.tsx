@@ -6,6 +6,7 @@ interface SectionProps {
 }
 
 import { Pic, Rise, Uncover } from './motion';
+import { fetchEarly, MAIN_SIZES } from './picture';
 import { projects as projectData, Project } from '../data/projects';
 
 type FilterCategory = 
@@ -47,19 +48,20 @@ const memo = (): { tab?: FilterCategory; count?: number } => { try { return JSON
 
 const ProjectCard = ({ project, onClick, index, isHovered, isDesktop, onMouseEnter, onMouseLeave }: any) => {
   const { isVisible, domRef } = useScrollReveal();
-  const delay = (index % 4) * 100;
+  const delay = (index % 4) * 60;
 
   return (
     <div 
       ref={domRef}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onPointerEnter={() => fetchEarly(project.image, MAIN_SIZES)}
       role="button"
       tabIndex={0}
       aria-label={`${project.title}, ${project.location}`}
       onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && onClick()}
       onClick={onClick}
-      className={`min-w-0 transition-all duration-[700ms] ease-out shrink-0 group cursor-pointer flex flex-col
+      className={`min-w-0 transition-all duration-500 ease-out shrink-0 group cursor-pointer flex flex-col
         ${isHovered && isDesktop ? 'flex-[2]' : 'flex-1'}
         ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
       `}

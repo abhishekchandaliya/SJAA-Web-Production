@@ -2,11 +2,11 @@
 
 /* Headings rise into place once */
 .rise { display: block; clip-path: inset(-0.1em -0.1em -0.2em -0.1em); }
-.rise > span { display: block; transform: translateY(115%); transition: transform 1s cubic-bezier(0.19, 0.8, 0.22, 1); transition-delay: var(--d, 0ms); }
+.rise > span { display: block; transform: translateY(115%); transition: transform 0.8s cubic-bezier(0.19, 0.8, 0.22, 1); transition-delay: var(--d, 0ms); }
 .rise.is-in > span { transform: none; }
 
 /* Pictures uncover from the bottom once */
-.uncover > .uncover-inner { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path 1.1s cubic-bezier(0.65, 0, 0.15, 1); transition-delay: var(--d, 0ms); }
+.uncover > .uncover-inner { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path 0.65s cubic-bezier(0.4, 0, 0.1, 1); transition-delay: var(--d, 0ms); }
 .uncover.is-in > .uncover-inner { clip-path: inset(0 0 0 0); }
 
 /* Hero: a slow camera move on the slide being shown */
@@ -83,3 +83,11 @@
 
 /* The logo keeps its own red; a soft light behind it keeps it readable on dark pictures */
 .logo-on-picture { filter: drop-shadow(0 0 1px rgb(255 255 255 / .9)) drop-shadow(0 0 5px rgb(255 255 255 / .55)); }
+
+/* Design Articulation: ten round pictures that settle in, and loosen like a drop under the mouse */
+.drop-pic { border-radius: 50%; opacity: 0; scale: 0.88; transition: opacity 0.6s ease var(--d, 0ms), scale 0.8s cubic-bezier(0.19, 0.8, 0.22, 1) var(--d, 0ms), border-radius 0.7s cubic-bezier(0.2, 1, 0.3, 1), box-shadow 0.5s ease; }
+.is-in .drop-pic { opacity: 1; scale: 1; }
+.drop:focus-visible .drop-pic { box-shadow: 0 0 0 3px #111, 0 0 0 5px #E31837; }
+.drop:active .drop-pic { scale: 0.97; transition-delay: 0ms; }
+@media (hover: hover) { .drop:hover .drop-pic { border-radius: 50% 44% 52% 46% / 46% 52% 44% 50%; box-shadow: 0 0 0 0.5rem rgb(255 255 255 / 0.08), 0 0 0 1.1rem rgb(255 255 255 / 0.05); } }
+@media (prefers-reduced-motion: reduce) { .drop-pic { opacity: 1; scale: 1; transition: none; } }

@@ -31,5 +31,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/project/the-floating-foyer",
+      "destination": "/project/verve-residence",
+      "permanent": true
+    },
+    {
+      "source": "/map",
+      "destination": "https://www.google.com/maps/search/?api=1&query=Shree%20Jinendra%20Architect%20%26%20Associates%2C%20Bapu%20Nagar%2C%20Jaipur",
+      "permanent": false
+    }
   ]
 }

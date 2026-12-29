@@ -48,7 +48,7 @@ const partners = [
     quote: "Working with SJAA means getting a beautiful, modern landscape. Their teamwork and flawless execution make them our go-to practice.",
     name: "Ar. Sheetal Agarwal",
     role: "Principal Architect",
-    firm: "Sheetal Agarwal & Associates"
+    firm: "Sheetal Kumar & Associates"
   },
   {
     logo: "/images/partners/genesis.webp",

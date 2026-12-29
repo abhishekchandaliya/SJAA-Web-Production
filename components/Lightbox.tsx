@@ -1,4 +1,5 @@
-import { Pic, srcSetOf } from './motion';
+import { Pic } from './motion';
+import { captionOf, fetchEarly, tinyOf } from './picture';
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -68,7 +69,7 @@ const Lightbox: React.FC<Props> = ({ images, title, index, onIndex, onClose }) =
 
   // Fetch the neighbours so next and previous are instant
   useEffect(() => {
-    [index + 1, index - 1 + images.length].forEach(i => { const im = new Image(), src = images[i % images.length]; im.sizes = '100vw'; im.srcset = srcSetOf(src) || ''; im.src = src; });
+    [index + 1, index - 1 + images.length].forEach(i => fetchEarly(images[i % images.length], '100vw'));
   }, [index, images]);
 
   return createPortal(
@@ -99,12 +100,11 @@ const Lightbox: React.FC<Props> = ({ images, title, index, onIndex, onClose }) =
           </button>
         </>
       )}
-      <Pic key={images[index]} src={images[index]} width={undefined} height={undefined} style={{ backgroundColor: 'transparent' }} loading="eager" alt={`${title}, picture ${index + 1}`} className="max-w-full max-h-[88vh] object-contain select-none animate-fade-in" onClick={e => e.stopPropagation()} />
-      {many && (
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/60 text-xs font-sans tracking-widest">
-          {index + 1} / {images.length}
-        </div>
-      )}
+      <Pic key={images[index]} src={images[index]} width={undefined} height={undefined} style={{ background: `url("${tinyOf(images[index])}") center / contain no-repeat` }} loading="eager" alt={captionOf(images[index]) || `${title}, picture ${index + 1}`} className="max-w-full max-h-[80vh] object-contain select-none animate-fade-in" onClick={e => e.stopPropagation()} />
+      <div className="absolute inset-x-6 bottom-4 text-center font-sans text-xs pointer-events-none">
+        <p className="text-white/90 text-sm font-light leading-snug" aria-live="polite">{captionOf(images[index])}</p>
+        {many && <p className="mt-1.5 text-white/60 tracking-widest">{index + 1} / {images.length}</p>}
+      </div>
     </div>,
     document.body
   );

@@ -4,6 +4,7 @@ import Lightbox from './Lightbox';
 import { Pic, Rise } from './motion';
 import { projects, Project } from '../data/projects';
 import { shortLink } from './route';
+import { captionOf, fetchEarly, tinyOf, GALLERY_SIZES, MAIN_SIZES } from './picture';
 
 interface ProjectDetailProps {
   project: Project;
@@ -57,7 +58,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project, onBack, onOpenPr
       {/* Hero image, shown whole */}
       <div className="w-full max-w-[100rem] mx-auto px-4 md:px-8 mb-12">
         <div role="button" tabIndex={0} aria-label="Open picture 1" onKeyDown={e => e.key === 'Enter' && setActive(0)} className="relative w-full bg-[#F4F1EC] rounded-sm cursor-zoom-in flex items-center justify-center overflow-hidden" onClick={() => setActive(0)}>
-          <Pic src={project.image} alt={project.title} loading="eager" style={{ backgroundColor: 'transparent' }} className="w-full max-h-[80vh] object-contain" />
+          <Pic src={project.image} alt={captionOf(project.image) || project.title} loading="eager" fetchPriority="high" sizes={MAIN_SIZES} style={{ background: `url("${tinyOf(project.image)}") center / contain no-repeat` }} className="w-full max-h-[80vh] object-contain" />
         </div>
       </div>
 
@@ -100,22 +101,24 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project, onBack, onOpenPr
         <div className="max-w-[86rem] mx-auto px-6 md:px-12">
           <div className="columns-1 md:columns-2 lg:columns-3 gap-4 md:gap-6">
             {project.gallery.map((img, index) => (
-              <div
-                key={img}
-                role="button"
-                tabIndex={0}
-                aria-label={`Open picture ${index + 2}`}
-                onKeyDown={e => e.key === 'Enter' && setActive(index + 1)}
-                onClick={() => setActive(index + 1)}
-                className="mb-4 md:mb-6 break-inside-avoid overflow-hidden bg-brand-grey/5 group cursor-zoom-in rounded-sm"
-              >
-                <Pic
-                  src={img}
-                  alt={`${project.title}, picture ${index + 2}`}
-                  sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
-                  className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
+              <figure key={img} className="mb-6 md:mb-8 break-inside-avoid">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open picture ${index + 2}: ${captionOf(img)}`}
+                  onKeyDown={e => e.key === 'Enter' && setActive(index + 1)}
+                  onClick={() => setActive(index + 1)}
+                  className="overflow-hidden bg-brand-grey/5 group cursor-zoom-in rounded-sm"
+                >
+                  <Pic
+                    src={img}
+                    alt={captionOf(img) || `${project.title}, picture ${index + 2}`}
+                    sizes={GALLERY_SIZES}
+                    className="w-full h-auto block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption className="mt-2 font-sans text-xs text-brand-grey">{captionOf(img)}</figcaption>
+              </figure>
             ))}
           </div>
         </div>
@@ -134,7 +137,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({ project, onBack, onOpenPr
             </a>
           </div>
         </div>
-        <button onClick={() => onOpenProject(next)} className="group mt-10 border-t border-brand-grey/10 pt-6 w-full flex items-center justify-between gap-6 text-left">
+        <button onPointerEnter={() => fetchEarly(next.image, MAIN_SIZES)} onClick={() => onOpenProject(next)} className="group mt-10 border-t border-brand-grey/10 pt-6 w-full flex items-center justify-between gap-6 text-left">
           <span>
             <span className="block font-sans text-xs text-brand-grey/60 mb-1">Next project</span>
             <span className="block font-serif text-2xl text-[#1A1A1A] group-hover:text-brand-red transition-colors">{next.title}</span>
