@@ -137,19 +137,19 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
   };
 
   return (
-    <section id={id} className="pt-20 md:pt-24 pb-12 md:pb-16 bg-[#111111] text-white w-full overflow-hidden">
+    <section id={id} className="pt-12 pb-10 md:pb-12 bg-[#111111] text-white w-full overflow-hidden">
       
       <div 
         ref={headerRef}
-        className={`max-w-[86rem] mx-auto px-6 md:px-12 mb-10 md:mb-14 transition-all duration-1000 ease-out ${
+        className={`max-w-[86rem] mx-auto px-6 md:px-12 mb-8 transition-all duration-1000 ease-out ${
           isHeaderVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}
       >
         <Rise as="h2" className="text-3xl md:text-4xl lg:text-5xl font-serif text-white leading-tight">Get in Touch</Rise>
-        <p className="font-sans text-white/70 font-light max-w-md text-sm md:text-base leading-relaxed mt-2">
+        <p className="font-sans text-white/70 font-light max-w-2xl text-sm md:text-base leading-relaxed mt-2">
           {careers ? 'We are hiring in Jaipur. Tell us about yourself and share your portfolio.' : 'We would love to hear about your upcoming project.'}
         </p>
-        <div role="tablist" aria-label="Choose a form" className="flex flex-wrap gap-x-5 gap-y-2 mt-6 border-b border-white/10 pb-2">
+        <div role="tablist" aria-label="Choose a form" className="flex flex-wrap gap-x-5 gap-y-2 mt-4 border-b border-white/10 pb-2">
           {([['project', 'Start a project'], ['careers', 'Join the studio']] as [ContactTab, string][]).map(([key, label]) => (
             <button
               key={key}
@@ -167,13 +167,15 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
 
       <div 
         ref={contentRef}
-        className={`max-w-[86rem] mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 transition-all duration-1000 delay-200 ease-out ${
+        className={`max-w-[86rem] mx-auto px-6 md:px-12 grid grid-cols-1 xl:grid-cols-2 gap-12 xl:gap-16 transition-all duration-1000 delay-200 ease-out ${
           isContentVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
         }`}
       >
         
-        <div className="min-w-0 md:col-span-6">
-          <form onSubmit={handleSubmit} className="space-y-6 max-w-md">
+        <div className="min-w-0">
+          {/* Two fields to a row; the message box takes the height that is left, so the form ends level with the map */}
+          <form onSubmit={handleSubmit} className="h-full flex flex-col gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
             
             <div className="space-y-1">
               <label htmlFor="name" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Name</label>
@@ -185,19 +187,6 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
                 required
                 className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
                 placeholder="Your full name"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="email" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Email Address</label>
-              <input 
-                type="email" 
-                id="email"
-                name="email"
-                autoComplete="email"
-                required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
-                placeholder="yourname@example.com"
               />
             </div>
 
@@ -214,10 +203,21 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
               />
             </div>
 
+            <div className="space-y-1">
+              <label htmlFor="email" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Email Address</label>
+              <input 
+                type="email" 
+                id="email"
+                name="email"
+                autoComplete="email"
+                required
+                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
+                placeholder="yourname@example.com"
+              />
+            </div>
+
             {careers ? (
               <>
-                <Dropdown id="role" label="Role" name="role" value={role} placeholder="Select role..." options={roles.map(r => r.title)} onChange={setRole} />
-                <Dropdown id="experience" label="Experience" name="experience" value={experience} placeholder="Select experience..." options={experienceOptions} onChange={setExperience} />
                 <div className="space-y-1">
                   <label htmlFor="portfolio" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">Portfolio or CV Link</label>
                   <input
@@ -225,22 +225,25 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
                     id="portfolio"
                     name="portfolio"
                     className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors placeholder-white/30 rounded-none"
-                    placeholder="https:// (Google Drive, Behance, Issuu...)"
+                    placeholder="https:// (Drive, Behance...)"
                   />
                 </div>
+                <Dropdown id="role" label="Role" name="role" value={role} placeholder="Select role..." options={roles.map(r => r.title)} onChange={setRole} />
+                <Dropdown id="experience" label="Experience" name="experience" value={experience} placeholder="Select experience..." options={experienceOptions} onChange={setExperience} />
               </>
             ) : (
               <Dropdown id="typology" label="Project Typology" name="project_typology" value={selectedTypology} placeholder="Select typology..." options={typologies} onChange={setSelectedTypology} />
             )}
+            </div>
 
-            <div className="space-y-1">
+            <div className="flex-1 flex flex-col">
               <label htmlFor="details" className="font-sans text-[11px] md:text-xs text-brand-red font-medium uppercase tracking-wide block">{careers ? 'About You' : 'Project Details'}</label>
               <textarea 
                 id="details"
                 name="message"
-                rows={2}
+                rows={3}
                 required
-                className="w-full bg-transparent border-b border-white/20 py-2 font-sans text-base font-light focus:outline-none focus:border-white transition-colors resize-none placeholder-white/30 rounded-none"
+                className="flex-1 w-full mt-2 p-3 bg-white/5 border border-white/10 font-sans text-base font-light focus:outline-none focus:border-white/50 transition-colors resize-none placeholder-white/30 rounded-sm"
                 placeholder={careers ? 'Education, software, when you can join...' : 'Briefly describe your site...'}
               ></textarea>
             </div>
@@ -248,11 +251,11 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
             {/* Hidden trap for spam robots */}
             <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
 
-            <div className="pt-2">
+            <div>
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="group flex items-center gap-3 py-3 -my-1 text-white hover:text-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group flex items-center gap-3 py-3 -mt-2 -mb-3 text-white hover:text-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="font-sans text-xs md:text-sm font-medium tracking-wide uppercase">
                   {isSubmitting ? 'Sending...' : careers ? 'Send Application' : 'Send Enquiry'}
@@ -281,9 +284,8 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
           </form>
         </div>
 
-        <div className="min-w-0 md:col-span-6 flex flex-col justify-between md:pl-12">
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 border-b border-white/10 pb-8 mb-6">
+        <div className="min-w-0 flex flex-col gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
               <div>
                  <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Contact</h4>
                  <div className="font-sans font-light text-sm md:text-base text-white flex flex-col gap-0 md:gap-2">
@@ -298,36 +300,34 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
                    </a>
                  </div>
               </div>
-
               <div>
-                 <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Careers</h4>
-                 <div className="flex flex-col items-start gap-3">
-                    {roles.map(r => (
-                      <button
-                        key={r.title}
-                        type="button"
-                        onClick={() => { setRole(r.title); onTab('careers'); document.getElementById('name')?.focus(); }}
-                        className="group text-left font-sans text-sm md:text-base font-light text-white"
-                      >
-                        <span className="border-b border-white/20 group-hover:text-brand-red group-hover:border-brand-red pb-0.5 transition-colors">{r.title}</span>
-                        <span className="block text-white/40 text-xs mt-1">{r.experience}</span>
-                      </button>
-                    ))}
-                 </div>
+                 <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Studio</h4>
+                 <p className="font-sans font-light text-sm md:text-base leading-relaxed md:leading-8 md:-mt-1 text-white">
+                   C-86C, Nandkishore Pareek Marg,<br/>
+                   near Kanoria College, Bapu Nagar,<br/>
+                   Jaipur (Rajasthan) 302015
+                 </p>
               </div>
           </div>
-          
-          <div className="flex flex-col gap-4">
-             <div>
-                <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-2 font-medium uppercase tracking-wide">Studio</h4>
-                <p className="font-sans font-light text-sm md:text-base leading-relaxed text-white">
-                  C-86C, Nandkishore Pareek Marg,<br/>
-                  near Kanoria College, Bapu Nagar,<br/>
-                  Jaipur (Rajasthan) 302015
-                </p>
+
+          <div className="border-t border-white/10 pt-6">
+             <h4 className="font-sans text-[11px] md:text-xs text-brand-red mb-3 font-medium uppercase tracking-wide">Careers</h4>
+             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-4">
+                {roles.map(r => (
+                  <button
+                    key={r.title}
+                    type="button"
+                    onClick={() => { setRole(r.title); onTab('careers'); document.getElementById('name')?.focus(); }}
+                    className="group text-left font-sans text-sm md:text-base font-light text-white"
+                  >
+                    <span className="border-b border-white/20 group-hover:text-brand-red group-hover:border-brand-red pb-0.5 transition-colors">{r.title}</span>
+                    <span className="block text-white/40 text-xs mt-1">{r.experience}</span>
+                  </button>
+                ))}
              </div>
-             
-             <div className="w-full h-48 mt-2 bg-white/5 rounded-sm overflow-hidden border border-white/10 relative group">
+          </div>
+
+          <div className="w-full flex-1 min-h-[11rem] bg-white/5 rounded-sm overflow-hidden border border-white/10 relative group">
                 <iframe 
                   src="https://maps.google.com/maps?q=Shree%20Jinendra%20Architect%20%26%20Associates%2C%20Jaipur&t=&z=16&ie=UTF8&iwloc=&output=embed" 
                   width="100%" 
@@ -339,7 +339,6 @@ const ContactSection: React.FC<SectionProps> = ({ id, tab, onTab }) => {
                   title="SJAA Studio Location"
                   className="absolute inset-0 transition-all duration-700 grayscale invert contrast-75 opacity-80 group-hover:grayscale-0 group-hover:invert-0 group-hover:contrast-100 group-hover:opacity-100"
                 ></iframe>
-             </div>
           </div>
 
         </div>

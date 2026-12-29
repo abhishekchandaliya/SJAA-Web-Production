@@ -49,7 +49,7 @@ const ownPages = (): Plugin => {
           { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SJAA', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: p.title, item: `${SITE}/project/${p.slug}` }] },
         ) })),
         { at: 'hospitality', title: 'Hospitality & Resort Landscapes | SJAA', text: 'Landscapes for hotels, resorts and wellness retreats: arrival courts, event lawns, pools, wellness gardens and heritage craft, by one studio in Jaipur.', image: '/images/og-image.jpg' },
-        { at: 'careers', title: 'Careers at SJAA, Jaipur', text: 'Openings for architects, landscape architects, interior designers, draftspersons and interns at SJAA, Jaipur.', image: '/images/og-image.jpg' },
+        { at: 'careers', title: 'Careers at SJAA, Jaipur', text: 'Openings for architects, landscape architects, interior designers, draftspersons and architectural interns at SJAA, Jaipur.', image: '/images/og-image.jpg' },
         { at: 'contact', title: 'Contact SJAA, Jaipur', text: 'Start a landscape, architecture or interior design project with SJAA, Jaipur.', image: '/images/og-image.jpg' },
       ];
       for (const p of pages) {

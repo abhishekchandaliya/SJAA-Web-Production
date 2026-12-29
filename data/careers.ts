@@ -4,7 +4,7 @@ export const roles = [
   { title: 'Landscape Architect', experience: 'Freshers to 5 years' },
   { title: 'Interior Designer', experience: 'Freshers to 5 years' },
   { title: 'Draftsperson', experience: 'Up to 15 years' },
-  { title: 'Intern', experience: 'All disciplines welcome' },
+  { title: 'Architectural Intern', experience: 'Architecture students' },
 ];
 
 export const experienceOptions = ['Student', 'Fresher', '1 to 2 years', '3 to 5 years', '6 to 10 years', '11 to 15 years'];
